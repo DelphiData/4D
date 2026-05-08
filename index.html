@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Azra-Thynk × 4D Medical — Integration Design Brief</title>
+<style>
+  :root{
+    --bg:#0b1020;
+    --panel:#111a35;
+    --panel2:#0e1730;
+    --ink:#e8ecf8;
+    --muted:#9aa6c8;
+    --accent:#5cc8ff;
+    --accent2:#7ef5b3;
+    --warn:#ffb75c;
+    --bad:#ff7a8a;
+    --line:#23315e;
+    --azra:#7c5cff;
+    --thynk:#5cc8ff;
+    --fourd:#7ef5b3;
+    --hosp:#ffb75c;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:linear-gradient(180deg,#070b1a,#0b1020 30%,#0b1020);
+    color:var(--ink);line-height:1.55;
+  }
+  header.hero{
+    padding:48px 56px 28px;border-bottom:1px solid var(--line);
+    background:radial-gradient(1100px 360px at 12% 0%,rgba(124,92,255,.18),transparent 60%),
+               radial-gradient(900px 320px at 88% 0%,rgba(126,245,179,.14),transparent 60%);
+  }
+  .eyebrow{
+    color:var(--accent);text-transform:uppercase;letter-spacing:.18em;font-size:12px;font-weight:600;
+  }
+  h1{font-size:34px;line-height:1.15;margin:8px 0 10px}
+  h1 span.grad{background:linear-gradient(90deg,#7c5cff,#5cc8ff,#7ef5b3);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);max-width:980px;font-size:16px}
+  main{padding:36px 56px 80px;max-width:1400px;margin:0 auto}
+  section{margin:38px 0}
+  h2{font-size:22px;margin:0 0 16px;display:flex;align-items:center;gap:10px}
+  h2::before{content:"";width:8px;height:22px;border-radius:3px;background:linear-gradient(180deg,var(--accent),var(--azra))}
+  h3{font-size:16px;margin:18px 0 8px;color:#cdd6f3}
+  .grid{display:grid;gap:16px}
+  .grid.cols-2{grid-template-columns:1fr 1fr}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+  .grid.cols-4{grid-template-columns:repeat(4,1fr)}
+  @media (max-width:1100px){.grid.cols-3,.grid.cols-4{grid-template-columns:1fr 1fr}}
+  @media (max-width:720px){.grid.cols-2,.grid.cols-3,.grid.cols-4{grid-template-columns:1fr}}
+  .card{
+    background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid var(--line);border-radius:14px;padding:18px 20px;
+  }
+  .card.azra{border-color:rgba(124,92,255,.45)}
+  .card.fourd{border-color:rgba(126,245,179,.45)}
+  .card.warn{border-color:rgba(255,183,92,.45)}
+  .pill{
+    display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;
+    background:rgba(92,200,255,.12);color:#bfe4ff;border:1px solid rgba(92,200,255,.3);
+    margin-right:6px;margin-bottom:6px;
+  }
+  .pill.green{background:rgba(126,245,179,.1);color:#bff5d8;border-color:rgba(126,245,179,.3)}
+  .pill.purple{background:rgba(124,92,255,.12);color:#d6c8ff;border-color:rgba(124,92,255,.3)}
+  .pill.warn{background:rgba(255,183,92,.1);color:#ffe2bf;border-color:rgba(255,183,92,.3)}
+  .pill.bad{background:rgba(255,122,138,.1);color:#ffc8d0;border-color:rgba(255,122,138,.3)}
+  ul{margin:6px 0 0 0;padding-left:18px}
+  li{margin:4px 0;color:#d7deef}
+  .kpi{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}
+  .kpi .item{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:140px}
+  .kpi b{display:block;font-size:18px;color:#fff}
+  .kpi span{color:var(--muted);font-size:12px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 14px}
+  .legend div{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+  .legend i{width:14px;height:6px;border-radius:3px;display:inline-block}
+
+  .arch-wrap{background:linear-gradient(180deg,#0b1330,#0a1228);border:1px solid var(--line);border-radius:16px;padding:18px;overflow:auto}
+  svg{display:block;width:100%;height:auto}
+  .seq table{width:100%;border-collapse:collapse}
+  .seq th,.seq td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+  .seq th{color:#bfd0ff;font-weight:600;background:rgba(92,200,255,.06)}
+  .seq td.actor{font-weight:600;white-space:nowrap}
+  .actor.thynk{color:#9ed8ff}
+  .actor.fourd{color:#bff5d8}
+  .actor.hosp{color:#ffd9a8}
+  .actor.user{color:#d6c8ff}
+  .compare{width:100%;border-collapse:collapse}
+  .compare th,.compare td{padding:12px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+  .compare th{background:rgba(92,200,255,.06);color:#bfd0ff;text-align:left}
+  .ok{color:#7ef5b3;font-weight:600}
+  .no{color:#ff7a8a;font-weight:600}
+  code{background:rgba(255,255,255,.06);padding:1px 6px;border-radius:4px;font-size:12px;color:#d8e3ff}
+  .callout{
+    border-left:3px solid var(--accent2);background:rgba(126,245,179,.06);
+    padding:12px 16px;border-radius:8px;color:#dff5e9;font-size:14px;margin-top:8px
+  }
+  .callout.warn{border-color:var(--warn);background:rgba(255,183,92,.06);color:#ffe9cf}
+  .callout.bad{border-color:var(--bad);background:rgba(255,122,138,.06);color:#ffd6dc}
+  footer{color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding:18px 56px;text-align:center}
+  .badge-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .num{
+    display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;
+    background:linear-gradient(135deg,#5cc8ff,#7c5cff);color:#0b1020;font-weight:700;font-size:12px;margin-right:8px
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="eyebrow">Product design brief · Partner integration</div>
+  <h1>
+    Azra AI + Thynk Health <span class="grad">×</span> 4D Medical
+    <br/>Lightweight integration for chest-CT lung-function intelligence
+  </h1>
+  <p class="sub">
+    Goal: let 4D Medical run their cloud-based lung-function CV models on every chest CT in the hospital, but only surface
+    actionable results inside the merged Azra/Thynk navigator workflow — never back to PACS — minimizing IT debt for the
+    newly-combined entity while opening a per-click / auto-trigger revenue stream for both companies.
+  </p>
+  <div class="badge-row">
+    <span class="pill purple">Azra AI · NLP for incidental findings &amp; oncology</span>
+    <span class="pill">Thynk Health · ILA / LCS / Incidental Findings Tracker</span>
+    <span class="pill green">4D Medical · Cloud SaaS lung-function imaging (XV LVAS, CT LVAS, CT:VQ, IQ-UIP)</span>
+  </div>
+</header>
+
+<main>
+
+<!-- ============================================================ -->
+<section>
+  <h2>1 · Who's at the table</h2>
+  <div class="grid cols-2">
+    <div class="card azra">
+      <div class="eyebrow" style="color:#d6c8ff">The merged entity</div>
+      <h3 style="margin-top:6px">Azra AI + Thynk Health</h3>
+      <p style="color:#cdd6f3;font-size:14px;margin:6px 0 10px">
+        Azra acquired Thynk to bridge "imaging-to-treatment." Azra brings NLP that watches every radiology report
+        for unexpected findings; Thynk brings the lung cancer screening (LCS) program, the Incidental Findings Tracker,
+        and crucially the <b>ILA module</b> that flags language consistent with early pulmonary fibrosis or graded
+        emphysema severity inside chest-CT reports.
+      </p>
+      <div class="badge-row">
+        <span class="pill purple">Navigator worklist</span>
+        <span class="pill purple">EHR-integrated</span>
+        <span class="pill purple">Report NLP</span>
+        <span class="pill purple">Tracker / cohort mgmt</span>
+      </div>
+      <h3>What we already own in the workflow</h3>
+      <ul>
+        <li>Patient view in Thynk ILA module (target host for the new "Order 4D" button)</li>
+        <li>Worklist + navigator queue (target host for auto-triggered severe findings)</li>
+        <li>EHR / EMR bidirectional connectors</li>
+        <li>Report-level NLP pipeline (Azra) — already touching every chest CT report</li>
+      </ul>
+    </div>
+
+    <div class="card fourd">
+      <div class="eyebrow" style="color:#bff5d8">The partner</div>
+      <h3 style="margin-top:6px">4D Medical (ASX:4DX)</h3>
+      <p style="color:#cdd6f3;font-size:14px;margin:6px 0 10px">
+        Cloud-only SaaS that runs lung-function CV/AI models on existing X-ray and CT scans — no new hardware required.
+        FDA-cleared product family covers XV LVAS (X-ray ventilation), CT LVAS (CT ventilation), CT:VQ (first
+        contrast-free CT V/Q scan, cleared 2025), and IQ-UIP (UIP / early IPF detection from the Imbio acquisition).
+        [so-1][so-6]
+      </p>
+      <div class="kpi">
+        <div class="item"><b>~US$311</b><span>per X-ray scan (XV LVAS, 2025)</span></div>
+        <div class="item"><b>US$650.50</b><span>CMS OPPS per CT scan (CT LVAS / CT:VQ)</span></div>
+        <div class="item"><b>&gt;90%</b><span>SaaS gross margin</span></div>
+        <div class="item"><b>388</b><span>live sites · FY25 (+60% YoY)</span></div>
+        <div class="item"><b>194,789</b><span>scans processed · FY25</span></div>
+      </div>
+      <div class="callout">
+        Reimbursement is real and per-scan. Net to 4D is roughly <b>~US$350 / CT scan</b> after splits, leaving meaningful
+        room for an Azra/Thynk revenue share on every navigator-ordered or auto-triggered result.[so-7][so-10]
+      </div>
+      <h3>How they integrate today</h3>
+      <ul>
+        <li>Hospital DICOM router (e.g. Kailo Hub) auto-forwards chest CT / fluoro series to 4D's cloud, TLS + de-identified [so-14]</li>
+        <li>All inference runs on 4D's cloud — no on-prem footprint [so-15]</li>
+        <li>Reseller / catalogue pipe via <b>Philips</b> (5-yr master agreement, exclusive for VA/DoD) [so-12][so-13]</li>
+        <li>Workflow partners include <b>Nuance / Microsoft</b> and <b>Aidoc</b> — so they're already used to plugging into AI-orchestration layers like ours [so-7]</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+  <h2>2 · The proposed architecture</h2>
+  <div class="legend">
+    <div><i style="background:#ffb75c"></i> Hospital systems</div>
+    <div><i style="background:#7ef5b3"></i> 4D Medical cloud</div>
+    <div><i style="background:#5cc8ff"></i> Azra/Thynk cloud</div>
+    <div><i style="background:#7c5cff"></i> Users</div>
+    <div><i style="background:#ff7a8a"></i> Path we explicitly avoid</div>
+  </div>
+
+  <div class="arch-wrap">
+    <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#cdd6f3"/>
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#7ef5b3"/>
+        </marker>
+        <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#5cc8ff"/>
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#ff7a8a"/>
+        </marker>
+        <linearGradient id="hospGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3a2a10"/><stop offset="100%" stop-color="#241808"/>
+        </linearGradient>
+        <linearGradient id="fourdGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0e3326"/><stop offset="100%" stop-color="#082018"/>
+        </linearGradient>
+        <linearGradient id="thynkGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0f2a4a"/><stop offset="100%" stop-color="#0a1c33"/>
+        </linearGradient>
+      </defs>
+
+      <!-- ===== Hospital zone ===== -->
+      <rect x="20" y="40" width="380" height="640" rx="14" fill="url(#hospGrad)" stroke="#5a4015" stroke-dasharray="4 4"/>
+      <text x="40" y="68" font-size="14" fill="#ffb75c" font-weight="700">HOSPITAL (on-prem)</text>
+
+      <!-- CT modality -->
+      <rect x="50" y="90" width="320" height="70" rx="10" fill="#1a1308" stroke="#a37328"/>
+      <text x="70" y="115" fill="#ffd9a8" font-size="14" font-weight="700">CT scanner / Fluoroscopy</text>
+      <text x="70" y="135" fill="#cdd6f3" font-size="12">Every chest CT / fluoro acquisition</text>
+      <text x="70" y="151" fill="#9aa6c8" font-size="11">Standard DICOM output</text>
+
+      <!-- PACS -->
+      <rect x="50" y="190" width="320" height="80" rx="10" fill="#1a1308" stroke="#a37328"/>
+      <text x="70" y="215" fill="#ffd9a8" font-size="14" font-weight="700">PACS / VNA</text>
+      <text x="70" y="235" fill="#cdd6f3" font-size="12">Radiologist reads here · final read signed</text>
+      <text x="70" y="252" fill="#cdd6f3" font-size="12">⚠ 4D results NEVER return to PACS</text>
+
+      <!-- DICOM router -->
+      <rect x="50" y="300" width="320" height="80" rx="10" fill="#1a1308" stroke="#a37328"/>
+      <text x="70" y="325" fill="#ffd9a8" font-size="14" font-weight="700">DICOM router (Kailo / Mirth / Nuance)</text>
+      <text x="70" y="345" fill="#cdd6f3" font-size="12">Auto-forwards chest series to 4D cloud</text>
+      <text x="70" y="362" fill="#9aa6c8" font-size="11">TLS + de-identified · per 4D IFU</text>
+
+      <!-- EHR -->
+      <rect x="50" y="410" width="320" height="80" rx="10" fill="#1a1308" stroke="#a37328"/>
+      <text x="70" y="435" fill="#ffd9a8" font-size="14" font-weight="700">EHR (Epic / Cerner)</text>
+      <text x="70" y="455" fill="#cdd6f3" font-size="12">Source of orders, demographics, results</text>
+      <text x="70" y="472" fill="#9aa6c8" font-size="11">HL7 v2 ORM/ORU · FHIR</text>
+
+      <!-- Rad report -->
+      <rect x="50" y="520" width="320" height="80" rx="10" fill="#1a1308" stroke="#a37328"/>
+      <text x="70" y="545" fill="#ffd9a8" font-size="14" font-weight="700">Radiology report stream</text>
+      <text x="70" y="565" fill="#cdd6f3" font-size="12">Final reads → Azra NLP (already hooked up)</text>
+
+      <!-- ===== 4D Medical zone ===== -->
+      <rect x="450" y="40" width="380" height="640" rx="14" fill="url(#fourdGrad)" stroke="#1d6e4f" stroke-dasharray="4 4"/>
+      <text x="470" y="68" font-size="14" fill="#7ef5b3" font-weight="700">4D MEDICAL CLOUD (SaaS)</text>
+
+      <rect x="480" y="90" width="320" height="80" rx="10" fill="#08221a" stroke="#1d6e4f"/>
+      <text x="500" y="115" fill="#bff5d8" font-size="14" font-weight="700">Always-on inference pipeline</text>
+      <text x="500" y="135" fill="#cdd6f3" font-size="12">Runs on EVERY chest CT received</text>
+      <text x="500" y="151" fill="#9aa6c8" font-size="11">CT LVAS · CT:VQ · IQ-UIP · LDA</text>
+
+      <rect x="480" y="190" width="320" height="90" rx="10" fill="#08221a" stroke="#1d6e4f"/>
+      <text x="500" y="215" fill="#bff5d8" font-size="14" font-weight="700">Findings store (positives only)</text>
+      <text x="500" y="235" fill="#cdd6f3" font-size="12">Severity-graded results held server-side</text>
+      <text x="500" y="252" fill="#cdd6f3" font-size="12">Negatives discarded → no PACS pollution</text>
+      <text x="500" y="269" fill="#9aa6c8" font-size="11">Quantitative ventilation, VDP, UIP score</text>
+
+      <rect x="480" y="300" width="320" height="80" rx="10" fill="#08221a" stroke="#1d6e4f"/>
+      <text x="500" y="325" fill="#bff5d8" font-size="14" font-weight="700">Severity classifier &amp; trigger engine</text>
+      <text x="500" y="345" fill="#cdd6f3" font-size="12">Critical findings → push to Thynk worklist</text>
+      <text x="500" y="362" fill="#9aa6c8" font-size="11">Configurable thresholds per health system</text>
+
+      <rect x="480" y="410" width="320" height="80" rx="10" fill="#08221a" stroke="#1d6e4f"/>
+      <text x="500" y="435" fill="#bff5d8" font-size="14" font-weight="700">Order intake API</text>
+      <text x="500" y="455" fill="#cdd6f3" font-size="12">Receives "release results" calls from Thynk</text>
+      <text x="500" y="472" fill="#9aa6c8" font-size="11">REST · OAuth2 · scoped per accession</text>
+
+      <rect x="480" y="520" width="320" height="80" rx="10" fill="#08221a" stroke="#1d6e4f"/>
+      <text x="500" y="545" fill="#bff5d8" font-size="14" font-weight="700">Result delivery service</text>
+      <text x="500" y="565" fill="#cdd6f3" font-size="12">DICOM SR + secondary capture + PDF + JSON</text>
+      <text x="500" y="582" fill="#9aa6c8" font-size="11">Outbound only to Azra/Thynk endpoint</text>
+
+      <!-- ===== Azra/Thynk zone ===== -->
+      <rect x="880" y="40" width="380" height="640" rx="14" fill="url(#thynkGrad)" stroke="#1f4f8a" stroke-dasharray="4 4"/>
+      <text x="900" y="68" font-size="14" fill="#9ed8ff" font-weight="700">AZRA / THYNK CLOUD</text>
+
+      <rect x="910" y="90" width="320" height="80" rx="10" fill="#0b1c34" stroke="#2a5a96"/>
+      <text x="930" y="115" fill="#cfe7ff" font-size="14" font-weight="700">ILA / Incidental Findings module</text>
+      <text x="930" y="135" fill="#cdd6f3" font-size="12">"Order 4D Analysis" button on patient view</text>
+      <text x="930" y="151" fill="#9aa6c8" font-size="11">New UI element · accession-scoped</text>
+
+      <rect x="910" y="190" width="320" height="80" rx="10" fill="#0b1c34" stroke="#2a5a96"/>
+      <text x="930" y="215" fill="#cfe7ff" font-size="14" font-weight="700">Order service + idempotency</text>
+      <text x="930" y="235" fill="#cdd6f3" font-size="12">Calls 4D Order API · logs click for billing</text>
+      <text x="930" y="252" fill="#9aa6c8" font-size="11">Per-click metering · audit trail</text>
+
+      <rect x="910" y="300" width="320" height="80" rx="10" fill="#0b1c34" stroke="#2a5a96"/>
+      <text x="930" y="325" fill="#cfe7ff" font-size="14" font-weight="700">Inbound results gateway</text>
+      <text x="930" y="345" fill="#cdd6f3" font-size="12">DICOM listener · HL7 ORU · JSON webhook</text>
+      <text x="930" y="362" fill="#9aa6c8" font-size="11">Validates against original order</text>
+
+      <rect x="910" y="410" width="320" height="80" rx="10" fill="#0b1c34" stroke="#2a5a96"/>
+      <text x="930" y="435" fill="#cfe7ff" font-size="14" font-weight="700">Results data model + viewer</text>
+      <text x="930" y="455" fill="#cdd6f3" font-size="12">Quantitative fields + lightweight DICOM viewer</text>
+      <text x="930" y="472" fill="#9aa6c8" font-size="11">Embedded in patient detail · pulm-only role</text>
+
+      <rect x="910" y="520" width="320" height="80" rx="10" fill="#0b1c34" stroke="#2a5a96"/>
+      <text x="930" y="545" fill="#cfe7ff" font-size="14" font-weight="700">Worklist · navigator queue</text>
+      <text x="930" y="565" fill="#cdd6f3" font-size="12">Auto-populated by 4D severe-finding push</text>
+      <text x="930" y="582" fill="#9aa6c8" font-size="11">+ existing Azra NLP-flagged ILA cases</text>
+
+      <!-- Users -->
+      <rect x="540" y="620" width="200" height="50" rx="10" fill="#1b1330" stroke="#7c5cff"/>
+      <text x="640" y="650" text-anchor="middle" fill="#d6c8ff" font-size="13" font-weight="700">Navigator</text>
+      <rect x="780" y="620" width="200" height="50" rx="10" fill="#1b1330" stroke="#7c5cff"/>
+      <text x="880" y="650" text-anchor="middle" fill="#d6c8ff" font-size="13" font-weight="700">Pulmonologist</text>
+
+      <!-- ===== Arrows ===== -->
+      <!-- CT → DICOM router -->
+      <line x1="210" y1="160" x2="210" y2="300" stroke="#cdd6f3" stroke-width="2" marker-end="url(#arrow)"/>
+      <text x="220" y="235" fill="#cdd6f3" font-size="11">all chest CTs</text>
+      <!-- CT → PACS -->
+      <line x1="280" y1="160" x2="280" y2="190" stroke="#cdd6f3" stroke-width="2" marker-end="url(#arrow)"/>
+      <!-- DICOM router → 4D inference -->
+      <line x1="370" y1="340" x2="480" y2="130" stroke="#7ef5b3" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+      <text x="380" y="220" fill="#7ef5b3" font-size="11" font-weight="600">DICOM TLS push</text>
+      <!-- inference → findings -->
+      <line x1="640" y1="170" x2="640" y2="190" stroke="#7ef5b3" stroke-width="2" marker-end="url(#arrowGreen)"/>
+      <!-- findings → severity classifier -->
+      <line x1="640" y1="280" x2="640" y2="300" stroke="#7ef5b3" stroke-width="2" marker-end="url(#arrowGreen)"/>
+      <!-- findings → order intake (waits for trigger) -->
+      <line x1="640" y1="280" x2="640" y2="410" stroke="#7ef5b3" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowGreen)"/>
+
+      <!-- Severity → Thynk worklist (auto trigger) -->
+      <path d="M800 340 C 850 340, 870 555, 910 555" stroke="#7ef5b3" stroke-width="2.5" fill="none" marker-end="url(#arrowGreen)"/>
+      <text x="810" y="420" fill="#7ef5b3" font-size="11" font-weight="600">auto-trigger</text>
+      <text x="810" y="434" fill="#7ef5b3" font-size="11">(severe finding)</text>
+
+      <!-- Order: Thynk → 4D order intake -->
+      <path d="M910 230 C 870 230, 870 450, 800 450" stroke="#5cc8ff" stroke-width="2.5" fill="none" marker-end="url(#arrowBlue)"/>
+      <text x="838" y="290" fill="#5cc8ff" font-size="11" font-weight="600">Order REST call</text>
+
+      <!-- 4D result delivery → Thynk inbound -->
+      <path d="M800 560 C 855 560, 870 340, 910 340" stroke="#5cc8ff" stroke-width="2.5" fill="none" marker-end="url(#arrowBlue)"/>
+      <text x="816" y="510" fill="#5cc8ff" font-size="11" font-weight="600">DICOM-SR + JSON</text>
+
+      <!-- EHR ↔ Thynk -->
+      <path d="M370 450 C 600 600, 800 600, 910 130" stroke="#9aa6c8" stroke-width="1.2" stroke-dasharray="2 4" fill="none"/>
+      <text x="600" y="630" fill="#9aa6c8" font-size="11">existing EHR sync (orders, demo, MRN)</text>
+
+      <!-- Rad report → Azra NLP (existing) -->
+      <path d="M370 560 C 700 700, 850 660, 910 555" stroke="#9aa6c8" stroke-width="1.2" stroke-dasharray="2 4" fill="none"/>
+
+      <!-- DO NOT path: 4D → PACS -->
+      <path d="M640 605 C 460 660, 350 270, 220 230" stroke="#ff7a8a" stroke-width="2" fill="none" stroke-dasharray="6 4" marker-end="url(#arrowRed)"/>
+      <text x="430" y="685" fill="#ff7a8a" font-size="12" font-weight="700">✗ explicitly NOT built — no return to PACS</text>
+
+      <!-- Users → Thynk -->
+      <line x1="640" y1="620" x2="780" y2="490" stroke="#7c5cff" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <line x1="880" y1="620" x2="970" y2="490" stroke="#7c5cff" stroke-width="1.5" stroke-dasharray="3 3"/>
+    </svg>
+  </div>
+
+  <div class="callout">
+    <b>The IT-debt savings.</b> Thynk receives <i>only</i> the few results it actually asked for (per click) plus the
+    handful of severe findings 4D pushes proactively. We never accept the firehose of hospital DICOM, never store full
+    chest-CT volumes, and never run lung-function inference ourselves. 4D's cloud handles compute; we handle workflow,
+    intent, and clinical orchestration.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="seq">
+  <h2>3 · End-to-end sequence (the two trigger paths)</h2>
+
+  <h3>Path A — Navigator-initiated order (the per-click revenue path)</h3>
+  <table>
+    <thead><tr><th>Step</th><th>Actor</th><th>Action</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><span class="num">1</span></td><td class="actor hosp">Hospital CT</td><td>Chest CT acquired during routine care</td><td>Standard DICOM, no change</td></tr>
+      <tr><td><span class="num">2</span></td><td class="actor hosp">DICOM router</td><td>Auto-forwards series to 4D's cloud</td><td>One-time IT setup; same pattern Philips/Nuance use today [so-12]</td></tr>
+      <tr><td><span class="num">3</span></td><td class="actor fourd">4D cloud</td><td>Runs CT LVAS / IQ-UIP / CT:VQ inference, stores positives, discards negatives</td><td>4D infra; nothing on Thynk side [so-15]</td></tr>
+      <tr><td><span class="num">4</span></td><td class="actor thynk">Azra NLP</td><td>Already flags ILA / fibrosis / emphysema language in the rad report</td><td>Patient lands in Thynk ILA worklist as it does today</td></tr>
+      <tr><td><span class="num">5</span></td><td class="actor user">Navigator</td><td>Opens patient · clicks <b>"Order 4D Lung Function Analysis"</b></td><td>New UI element — single button, accession-scoped</td></tr>
+      <tr><td><span class="num">6</span></td><td class="actor thynk">Thynk Order service</td><td>POSTs accession + MRN to 4D Order API · logs click for billing</td><td>Click is billable event #1</td></tr>
+      <tr><td><span class="num">7</span></td><td class="actor fourd">4D Result delivery</td><td>Returns DICOM-SR + secondary captures + structured JSON to Thynk gateway</td><td>If positives exist; otherwise returns "no significant finding"</td></tr>
+      <tr><td><span class="num">8</span></td><td class="actor thynk">Thynk DB + viewer</td><td>Persists quantitative fields, attaches images to patient record</td><td>Viewer scoped to navigator + pulmonologist roles only</td></tr>
+      <tr><td><span class="num">9</span></td><td class="actor user">Pulmonologist</td><td>Reviews, may schedule intervention / PFTs / biologic eval</td><td>4D bills CMS US$650.50 for the CT scan; Azra/Thynk takes per-click share [so-7]</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Path B — 4D-initiated severe-finding auto-trigger (the revenue path that doesn't need a human click)</h3>
+  <table>
+    <thead><tr><th>Step</th><th>Actor</th><th>Action</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><span class="num">1</span></td><td class="actor hosp">Hospital CT</td><td>Chest CT acquired</td><td>—</td></tr>
+      <tr><td><span class="num">2</span></td><td class="actor fourd">4D severity classifier</td><td>Inference flags critical pattern (e.g. high-confidence UIP, large VDP, advanced emphysema)</td><td>Threshold configurable per site</td></tr>
+      <tr><td><span class="num">3</span></td><td class="actor fourd">4D push service</td><td>Sends finding bundle straight to Thynk worklist webhook (no navigator click required)</td><td>This is the auto-trigger contract</td></tr>
+      <tr><td><span class="num">4</span></td><td class="actor thynk">Thynk worklist</td><td>Patient appears with 4D severity badge · billable event #2 fires</td><td>Even if Azra NLP did not surface them from the report</td></tr>
+      <tr><td><span class="num">5</span></td><td class="actor user">Navigator / pulmonologist</td><td>Reviews + closes the loop with patient outreach</td><td>Drives downstream pulm consult, biologic eligibility</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <b>Important rule we encode in the contract:</b> the auto-trigger fires <i>only</i> on critical thresholds. If we
+    let 4D push every positive, we drown the navigator and dilute revenue per click. Severity gating keeps Path B
+    high-signal and protects Path A's per-click economics.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+  <h2>4 · Why this is similar to — and better than — the HeartFlow pattern</h2>
+  <table class="compare">
+    <thead>
+      <tr>
+        <th style="width:24%">Dimension</th>
+        <th style="width:38%">HeartFlow (cardiac CTA)</th>
+        <th style="width:38%">Azra/Thynk × 4D Medical (chest CT)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Pre-runs analysis on every relevant scan?</td>
+        <td class="ok">Yes — runs on cardiac CTA</td>
+        <td class="ok">Yes — runs on every chest CT</td>
+      </tr>
+      <tr>
+        <td>Holds results until ordered/precerted?</td>
+        <td class="ok">Yes</td>
+        <td class="ok">Yes</td>
+      </tr>
+      <tr>
+        <td>Where do results land after order?</td>
+        <td>Back to PACS for cardiologist review</td>
+        <td><b>Into Thynk navigator + pulm view only — never PACS</b></td>
+      </tr>
+      <tr>
+        <td>Risk of radiologist re-interpretation conflict?</td>
+        <td>Lower — cardiology owns the read</td>
+        <td class="ok">Eliminated by design — rad has already signed; results are intentionally siloed to the pulm pathway</td>
+      </tr>
+      <tr>
+        <td>Re-read / addendum loop?</td>
+        <td>Possible</td>
+        <td>Out of scope for v1 (open question; can be added later if rads want addenda)</td>
+      </tr>
+      <tr>
+        <td>Order trigger</td>
+        <td>Cardiologist precert</td>
+        <td>Navigator click <b>or</b> 4D severity auto-trigger</td>
+      </tr>
+      <tr>
+        <td>Who profits per scan</td>
+        <td>HeartFlow + hospital</td>
+        <td>4D Medical + Azra/Thynk (per-click + auto-trigger share) + hospital reimbursement</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    Net effect: we get HeartFlow's economics (always-running model, gated delivery) without the PACS-pollution risk
+    that creates downstream rad-vs-specialist conflict in lung disease — where the original chest CT was usually
+    ordered for an unrelated reason and the rad has already moved on.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+  <h2>5 · What Thynk has to actually build (kept deliberately small)</h2>
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>UI / Frontend</h3>
+      <ul>
+        <li><b>"Order 4D Lung Function Analysis"</b> button on the ILA patient view (and the Incidental Findings tracker patient view)</li>
+        <li>Confirmation modal showing scope: <i>"Analysis will run on the most recent chest CT (accession #...) using 4D's cloud. Results will appear here within ~minutes; they will not return to PACS."</i></li>
+        <li>Status chip on the patient row: <code>Not ordered</code> · <code>Pending</code> · <code>Returned · positive</code> · <code>Returned · negative</code></li>
+        <li>Lightweight DICOM viewer pane (or embed of 4D's viewer URL via signed link) — read-only, role-gated to navigator + pulm</li>
+        <li>Severity badge on the worklist when Path B auto-triggers</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Backend / Data</h3>
+      <ul>
+        <li><code>fourdm_orders</code> table: order_id, patient_id, accession, ordered_by, ordered_at, click_billed_at</li>
+        <li><code>fourdm_results</code> table: order_id, product (CT LVAS / CT:VQ / IQ-UIP), VDP%, ventilation heterogeneity, UIP pattern probability, emphysema severity, finding_severity_enum, dicom_uri, pdf_uri, json_payload</li>
+        <li>Outbound REST client to <b>4D Order Intake API</b> (OAuth2)</li>
+        <li>Inbound DICOM SCP listener + HL7 ORU receiver + JSON webhook endpoint</li>
+        <li>Idempotency + dedupe (order vs auto-trigger collision on the same accession)</li>
+        <li>Per-event billing emitter to our metering pipeline</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Integration / IT</h3>
+      <ul>
+        <li>One-time site onboarding: hospital DICOM router rule sends chest CT series to 4D (this is <b>their</b> install, not ours — same as their 388 existing sites) [so-7]</li>
+        <li>Single API contract between Thynk ↔ 4D — versioned, documented, OAuth2-scoped per accession</li>
+        <li>SSO / role mapping so only navigator + pulmonologist roles see the result viewer</li>
+        <li>BAA + DUA between merged Azra/Thynk entity and 4D Medical</li>
+      </ul>
+    </div>
+    <div class="card warn">
+      <h3>Things we are <span style="color:#ff7a8a">not</span> building (and shouldn't)</h3>
+      <ul>
+        <li>❌ Hospital-wide DICOM ingest into Thynk</li>
+        <li>❌ Any inference/model hosting on Thynk infra</li>
+        <li>❌ A return path from 4D → hospital PACS</li>
+        <li>❌ Radiologist addendum workflow (parking lot for v2 if rads ask for it)</li>
+        <li>❌ Storing the full chest CT volume — only the 4D-produced result objects + key images</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+  <h2>6 · Revenue model &amp; "how do we participate in their profit"</h2>
+  <div class="grid cols-3">
+    <div class="card fourd">
+      <h3>What 4D collects per scan</h3>
+      <ul>
+        <li>CT LVAS / CT:VQ — <b>US$650.50</b> CMS OPPS reimbursement (Cat III CPT 0721T/0722T) [so-10]</li>
+        <li>XV LVAS — <b>~US$311</b> per scan [so-7]</li>
+        <li>~US$350 net to 4D after splits on CT [so-2]</li>
+        <li>&gt;90% gross margin — they have room to share [so-7]</li>
+      </ul>
+    </div>
+    <div class="card azra">
+      <h3>How Azra/Thynk participates</h3>
+      <ul>
+        <li><b>Per-click fee</b> when navigator orders (Path A) — flat $ from 4D per order delivered</li>
+        <li><b>Auto-trigger fee</b> when severe finding lands in our worklist (Path B) — typically higher than per-click since it drives a real consult</li>
+        <li><b>Rev-share</b> on collected scan revenue (e.g. % of net 4D realizes from each scan ordered through Thynk)</li>
+        <li>Annual platform fee per site for the integration "rail"</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Why 4D will pay it</h3>
+      <ul>
+        <li>Thynk already touches the navigators who decide whether the patient goes to pulm</li>
+        <li>Azra NLP already finds the ILA / fibrosis / emphysema cohort — that's 4D's exact addressable population</li>
+        <li>Embedding the order button puts 4D in the workflow at the decision moment, not after</li>
+        <li>Their current channel partners (Philips, Nuance, Aidoc) cover scanning &amp; reporting — none of them owns the navigator/pulm consult bridge that we own [so-12]</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout">
+    <b>Pricing principle.</b> Our take should scale with the value we unlock for 4D, not just the cost of the integration. A
+    Thynk-ordered scan converts at materially higher rates than a cold scan because it lands in a navigator-managed cohort
+    that already has a follow-up plan — so the rev-share number should reflect that conversion lift, not a flat licensing fee.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+  <h2>7 · Risks &amp; open questions for the design review</h2>
+  <div class="grid cols-2">
+    <div class="card warn">
+      <h3>Clinical &amp; medico-legal</h3>
+      <ul>
+        <li><b>Rad addendum question.</b> If 4D finds something material that the rad missed, do we have a duty to surface it back? Today's design says no; legal needs to bless that.</li>
+        <li><b>Severity threshold ownership.</b> Who tunes the auto-trigger sensitivity per health system — 4D, us, or the customer? Recommend: <i>customer, with our defaults.</i></li>
+        <li><b>Negative results visibility.</b> Should navigators see "ran but negative" so they don't re-order? Yes — but as a quiet row, not a worklist item.</li>
+      </ul>
+    </div>
+    <div class="card warn">
+      <h3>Technical</h3>
+      <ul>
+        <li><b>Path A / Path B collision.</b> If 4D auto-triggers and a navigator also clicks Order on the same accession, we charge once. Need idempotency on accession_id + product.</li>
+        <li><b>Latency.</b> 4D inference is fast but cloud round-trip plus delivery may take minutes. UI must be async with status chip — no blocking spinners.</li>
+        <li><b>Data residency.</b> 4D uses third-party cloud suppliers; we'll need joint posture on PHI residency for VA/DoD sites where they have an exclusive Philips channel [so-12].</li>
+      </ul>
+    </div>
+    <div class="card warn">
+      <h3>Commercial</h3>
+      <ul>
+        <li>Exclusivity asks — does 4D expect us not to wire up a competing lung-function vendor (e.g. Imbio's pre-acquisition rivals, or a future entrant)?</li>
+        <li>Co-marketing rights — joint case studies with the AMC partners 4D already has (UCSD, UChicago, U Michigan, Cleveland Clinic, Intermountain) [so-7]</li>
+        <li>Pricing transparency to the hospital — who shows the per-scan economics to the customer?</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Phasing recommendation</h3>
+      <ul>
+        <li><b>v0.5 (≤6 wk):</b> Order button + REST contract + JSON-only result render in patient view. No DICOM viewer yet. Pilot at one Thynk + 4D shared site.</li>
+        <li><b>v1.0 (≤12 wk):</b> DICOM SR ingest, lightweight viewer embed, auto-trigger Path B, billing events to metering.</li>
+        <li><b>v1.5:</b> Severity threshold admin UI per site, multi-product (CT LVAS + CT:VQ + IQ-UIP) selection on the order modal.</li>
+        <li><b>v2 (parking lot):</b> Optional rad addendum workflow if customers request it.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+  <h2>8 · One-line summary for the exec memo</h2>
+  <div class="card" style="border-color:rgba(126,245,179,.5)">
+    <p style="font-size:16px;margin:6px 0 0">
+      4D Medical runs their FDA-cleared lung-function CV models on every chest CT in their own cloud and holds positives;
+      Azra/Thynk adds a single "Order" button in the ILA patient view plus a severe-finding webhook into the navigator
+      worklist — so the merged entity gains a new per-click and auto-trigger revenue stream from 4D's
+      <b>~US$650-per-scan</b> CMS reimbursement [so-10] without ingesting hospital DICOM, hosting any inference, or sending anything
+      back to PACS.
+    </p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Internal product design brief · Azra AI / Thynk Health × 4D Medical · prepared {{today}}
+</footer>
+
+</body>
+</html>
